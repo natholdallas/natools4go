@@ -1,8 +1,10 @@
 package vipers
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -106,4 +108,28 @@ func TestWatchIsIdempotent(t *testing.T) {
 	if got := calls.Load(); got != 1 {
 		t.Errorf("handler called %d times after two Watch calls, want 1", got)
 	}
+}
+
+// TestValidateNameTag covers naming config fields through a struct tag and the
+// panic envelope MustValidate adds around the validation error.
+func TestValidateNameTag(t *testing.T) {
+	type config struct {
+		Port int `cfg:"app.port" validate:"gt=0"`
+	}
+
+	err := Validate(config{}, "cfg")
+	if err == nil || !strings.Contains(err.Error(), "[app.port:0]:[gt-0]") {
+		t.Fatalf("Validate = %v, want [app.port:0]:[gt-0]", err)
+	}
+
+	defer func() {
+		r := recover()
+		if r == nil {
+			t.Fatal("MustValidate should panic on an invalid config")
+		}
+		if msg := fmt.Sprint(r); !strings.Contains(msg, "invalid configuration:") {
+			t.Errorf("panic = %v, want an invalid configuration prefix", r)
+		}
+	}()
+	MustValidate(config{}, "cfg")
 }

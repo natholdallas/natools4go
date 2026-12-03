@@ -4,13 +4,46 @@ package va
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
+	"sync"
 
 	"github.com/go-playground/validator/v10"
+
+	"github.com/natholdallas/natools4go/slice"
 )
 
 // validate is the singleton validator instance used across the package.
 var validate = validator.New()
+
+// validators caches one validator per name tag. RegisterTagNameFunc cannot be
+// applied to an instance that already validated a struct, so each tag needs its
+// own instance; a new instance is fully configured before it is published, and
+// validator instances are safe for concurrent use afterwards.
+var validators sync.Map // map[string]*validator.Validate
+
+// validatorFor returns the validator that reports field names through the
+// nameTag struct tag, falling back to the Go field name for fields without it.
+// An empty nameTag keeps the shared default instance.
+func validatorFor(nameTag string) *validator.Validate {
+	if nameTag == "" {
+		return validate
+	}
+	if v, ok := validators.Load(nameTag); ok {
+		return v.(*validator.Validate)
+	}
+	v := validator.New()
+	v.RegisterTagNameFunc(func(f reflect.StructField) string {
+		if name := f.Tag.Get(nameTag); name != "" {
+			return name
+		}
+		return f.Name
+	})
+	if actual, ok := validators.LoadOrStore(nameTag, v); ok {
+		return actual.(*validator.Validate)
+	}
+	return v
+}
 
 // sensitiveFragments are matched as case-insensitive substrings of the struct
 // field name. They cover the names that actually carry credentials while
@@ -74,12 +107,14 @@ func joinTag(tag, param string) string {
 	return tag + "-" + param
 }
 
-// Errors validates a struct and returns structured field errors. Unlike Struct
-// it never includes field values, so it is safe to serialise directly into an
-// API response. A non-validation error is returned as a single FieldError whose
+// Errors validates a struct and returns structured field errors. An optional
+// nameTag selects the struct tag reported as Field (e.g. "cfg" so errors name a
+// configuration key); untagged fields keep the Go field name. Unlike Struct it
+// never includes field values, so it is safe to serialise directly into an API
+// response. A non-validation error is returned as a single FieldError whose
 // Field is empty and whose Tag carries the message.
-func Errors(data any) ([]FieldError, error) {
-	err := validate.Struct(data)
+func Errors(data any, nameTag ...string) ([]FieldError, error) {
+	err := validatorFor(slice.Defu("", nameTag)).Struct(data)
 	if err == nil {
 		return nil, nil
 	}
@@ -97,11 +132,13 @@ func Errors(data any) ([]FieldError, error) {
 }
 
 // Struct validates a struct's exported fields based on their 'validate' tags.
-// If validation fails, it returns a formatted error string containing
-// the field name, the actual value (redacted for sensitive fields), and the
-// failed validation tag/parameter.
-func Struct(data any) error {
-	errs := validate.Struct(data)
+// An optional nameTag selects the struct tag reported as the field name (e.g.
+// "cfg" so errors name a configuration key); untagged fields keep the Go field
+// name. If validation fails, it returns a formatted error string containing the
+// field name, the actual value (redacted for sensitive names, including tag
+// values such as "db.password"), and the failed validation tag/parameter.
+func Struct(data any, nameTag ...string) error {
+	errs := validatorFor(slice.Defu("", nameTag)).Struct(data)
 	if errs == nil {
 		return nil
 	}
@@ -134,8 +171,8 @@ func Struct(data any) error {
 }
 
 // MustStruct validates a struct's exported fields based on their 'validate' tags.
-func MustStruct(data any) {
-	err := Struct(data)
+func MustStruct(data any, nameTag ...string) {
+	err := Struct(data, nameTag...)
 	if err != nil {
 		panic(err)
 	}

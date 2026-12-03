@@ -227,6 +227,11 @@ err := va.Struct(SignUp{Email: "x", Password: "hunter2", Age: 16})
 一律脱敏为 `***`。如果需要完全不包含值的、便于 JSON 序列化的结果，使用
 `va.Errors`，它返回 `[]FieldError{{Field, Tag, Param}}`。
 
+`Struct`、`Errors` 与 `MustStruct` 支持可选的 struct tag 名：
+`va.Struct(config, "cfg")` 会用该 tag 的值代替 Go 字段名，配置错误因此直接
+指向文件键名（`[smtp.tls:bogus]:[oneof-…]`）。脱敏依据上报后的名字判断；
+字段缺少该 tag 时仍用 Go 字段名。
+
 ---
 
 ## 各包详解
@@ -295,6 +300,8 @@ pool.Wait()
 `StringMap*` 与 `SizeInBytes`。`Config`/`MustConfig` 加载配置文件；`Watch`
 只安装一次 fsnotify 监听；`RegisterUpdateHandler` 追加处理器；`Reload` 在锁内
 复制处理器快照后依次调用。`Validate`/`MustValidate` 通过 `va` 校验配置结构体。
+可选的 tag 名会让错误指向配置键：`vipers.MustValidate(App, "cfg")` 会以
+`invalid configuration:` 开头 panic，并逐条列出 `[键]:[规则]`。
 
 ### `pwd` —— 密码哈希
 

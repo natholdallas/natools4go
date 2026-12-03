@@ -56,14 +56,17 @@ func MustConfig(name, path string, confType ...string) {
 	}
 }
 
-func Validate(data any) error {
-	return va.Struct(data)
+// Validate validates data through va.Struct. An optional nameTag selects the
+// struct tag reported as the field name, e.g. "cfg" so errors name the
+// configuration key instead of the Go field.
+func Validate(data any, nameTag ...string) error {
+	return va.Struct(data, nameTag...)
 }
 
-func MustValidate(data any) {
-	err := Validate(data)
+func MustValidate(data any, nameTag ...string) {
+	err := Validate(data, nameTag...)
 	if err != nil {
-		panic(errors.New("missing required configuration:\n" + err.Error()))
+		panic(errors.New("invalid configuration:\n" + err.Error()))
 	}
 }
 

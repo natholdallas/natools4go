@@ -231,6 +231,11 @@ Sensitive field names (`password`, `secret`, `token`, `apikey`, `salt`, `dsn`,
 …) are always redacted as `***`. For a fully value-free, JSON-friendly result
 use `va.Errors`, which returns `[]FieldError{{Field, Tag, Param}}`.
 
+`Struct`, `Errors` and `MustStruct` take an optional struct tag name:
+`va.Struct(config, "cfg")` reports that tag's value instead of the Go field
+name, so configuration errors name the file key (`[smtp.tls:bogus]:[oneof-…]`).
+Redaction follows the reported name; a missing tag keeps the Go field name.
+
 ---
 
 ## Package Guides
@@ -305,7 +310,10 @@ Every getter takes an optional default: `Get[T]`, `String`, `Bool`, `Int`,
 `StringSlice`, `StringMap*`, and `SizeInBytes`. `Config`/`MustConfig` load a
 file; `Watch` installs the fsnotify watcher once; `RegisterUpdateHandler` adds
 handlers for later; `Reload` dispatches to a snapshot of handlers under a lock.
-`Validate`/`MustValidate` validate a config struct through `va`.
+`Validate`/`MustValidate` validate a config struct through `va`. An optional
+name tag makes errors name the configuration key: `vipers.MustValidate(App,
+"cfg")` panics with `invalid configuration:` followed by each failed
+`[key]:[rule]`.
 
 ### `pwd` — password hashing
 

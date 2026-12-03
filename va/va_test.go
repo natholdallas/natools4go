@@ -36,6 +36,43 @@ func TestStructNilData(t *testing.T) {
 	}
 }
 
+// TestStructNameTag covers reporting a struct tag (e.g. a config key) instead
+// of the Go field, including the fallback for a field without that tag.
+func TestStructNameTag(t *testing.T) {
+	type config struct {
+		Secret string `cfg:"jwt.secret.adm" validate:"required,len=32"`
+		Host   string `validate:"required"`
+	}
+	err := Struct(config{Secret: "short"}, "cfg")
+	if err == nil {
+		t.Fatal("expected validation errors")
+	}
+	msg := err.Error()
+	if !strings.Contains(msg, "[jwt.secret.adm:***]:[len-32]") {
+		t.Errorf("tag name should be reported and redacted, got %q", msg)
+	}
+	if !strings.Contains(msg, "[Host]:[required]") {
+		t.Errorf("tag-less field should keep its Go name, got %q", msg)
+	}
+}
+
+// TestErrorsNameTag covers the value-free API naming fields through a tag.
+func TestErrorsNameTag(t *testing.T) {
+	type config struct {
+		Port int `cfg:"app.port" validate:"gt=0"`
+	}
+	errs, err := Errors(config{}, "cfg")
+	if err != nil {
+		t.Fatalf("Errors: %v", err)
+	}
+	if len(errs) != 1 {
+		t.Fatalf("got %d field errors, want 1", len(errs))
+	}
+	if got := errs[0]; got.Field != "app.port" || got.Tag != "gt" || got.Param != "0" {
+		t.Errorf("FieldError = %+v, want {app.port gt 0}", got)
+	}
+}
+
 func TestVar(t *testing.T) {
 	if err := Var("admin@example.com", "required,email"); err != nil {
 		t.Errorf("unexpected error: %v", err)
