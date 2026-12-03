@@ -236,6 +236,10 @@ use `va.Errors`, which returns `[]FieldError{{Field, Tag, Param}}`.
 name, so configuration errors name the file key (`[smtp.tls:bogus]:[oneof-…]`).
 Redaction follows the reported name; a missing tag keeps the Go field name.
 
+Beyond the built-in tags, `required_unless_oneof=Field v1 v2` makes a field
+required unless the referenced field holds one of the listed values; the
+built-in `required_unless` only accepts field/value pairs.
+
 ---
 
 ## Package Guides

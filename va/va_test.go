@@ -73,6 +73,48 @@ func TestErrorsNameTag(t *testing.T) {
 	}
 }
 
+// TestRequiredUnlessOneOf covers the set-based companion to required_unless: a
+// field stays optional while the referenced field holds one of the values.
+func TestRequiredUnlessOneOf(t *testing.T) {
+	type db struct {
+		Driver string `cfg:"db.driver" validate:"required"`
+		Host   string `cfg:"db.host" validate:"required_unless_oneof=Driver sqlite sqlite3"`
+		Port   string `cfg:"db.port" validate:"required_unless_oneof=Driver sqlite sqlite3"`
+	}
+
+	if err := Struct(db{Driver: "sqlite"}, "cfg"); err != nil {
+		t.Errorf("sqlite should need neither host nor port: %v", err)
+	}
+	if err := Struct(db{Driver: "mysql", Host: "h", Port: "p"}, "cfg"); err != nil {
+		t.Errorf("server driver with both values should pass: %v", err)
+	}
+
+	err := Struct(db{Driver: "mysql"}, "cfg")
+	if err == nil {
+		t.Fatal("mysql without host or port should fail")
+	}
+	for _, want := range []string{
+		"[db.host]:[required_unless_oneof-Driver sqlite sqlite3]",
+		"[db.port]:[required_unless_oneof-Driver sqlite sqlite3]",
+	} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("missing %q in %s", want, err.Error())
+		}
+	}
+}
+
+func TestRequiredUnlessOneOfBadParamPanics(t *testing.T) {
+	type bad struct {
+		Name string `validate:"required_unless_oneof=Field"`
+	}
+	defer func() {
+		if recover() == nil {
+			t.Error("a rule without accepted values should panic")
+		}
+	}()
+	Struct(bad{})
+}
+
 func TestVar(t *testing.T) {
 	if err := Var("admin@example.com", "required,email"); err != nil {
 		t.Errorf("unexpected error: %v", err)

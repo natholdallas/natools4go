@@ -14,13 +14,21 @@ import (
 )
 
 // validate is the singleton validator instance used across the package.
-var validate = validator.New()
+var validate = newValidator()
 
 // validators caches one validator per name tag. RegisterTagNameFunc cannot be
 // applied to an instance that already validated a struct, so each tag needs its
 // own instance; a new instance is fully configured before it is published, and
 // validator instances are safe for concurrent use afterwards.
 var validators sync.Map // map[string]*validator.Validate
+
+// newValidator builds a fully configured instance. Every instance gets the
+// custom rules here, since registration cannot happen after first use.
+func newValidator() *validator.Validate {
+	v := validator.New()
+	v.RegisterValidation("required_unless_oneof", requiredUnlessOneOf)
+	return v
+}
 
 // validatorFor returns the validator that reports field names through the
 // nameTag struct tag, falling back to the Go field name for fields without it.
@@ -32,7 +40,7 @@ func validatorFor(nameTag string) *validator.Validate {
 	if v, ok := validators.Load(nameTag); ok {
 		return v.(*validator.Validate)
 	}
-	v := validator.New()
+	v := newValidator()
 	v.RegisterTagNameFunc(func(f reflect.StructField) string {
 		if name := f.Tag.Get(nameTag); name != "" {
 			return name
@@ -43,6 +51,39 @@ func validatorFor(nameTag string) *validator.Validate {
 		return actual.(*validator.Validate)
 	}
 	return v
+}
+
+// requiredUnlessOneOf makes a field required unless the referenced field holds
+// one of the listed values. The built-in required_unless takes (field, value)
+// pairs, so "unless the value is one of several" would need one tag per value;
+// this rule takes a field name followed by any number of accepted values:
+//
+//	DBHost string `validate:"required_unless_oneof=DBDriver sqlite sqlite3"`
+func requiredUnlessOneOf(fl validator.FieldLevel) bool {
+	params := strings.Fields(fl.Param())
+	if len(params) < 3 {
+		panic(fmt.Sprintf(
+			"required_unless_oneof on %s needs a field name and at least two accepted values",
+			fl.FieldName(),
+		))
+	}
+	other, _, _, found := fl.GetStructFieldOKAdvanced2(fl.Parent(), params[0])
+	if found {
+		value := fmt.Sprint(other.Interface())
+		for _, accepted := range params[1:] {
+			if value == accepted {
+				return true
+			}
+		}
+	}
+	return fieldHasValue(fl.Field())
+}
+
+// fieldHasValue mirrors the required rule's notion of presence: a nil-able value
+// counts when non-nil, a string when non-empty, and so on. IsZero panics on an
+// invalid value, so guard it.
+func fieldHasValue(field reflect.Value) bool {
+	return field.IsValid() && !field.IsZero()
 }
 
 // sensitiveFragments are matched as case-insensitive substrings of the struct

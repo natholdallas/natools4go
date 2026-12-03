@@ -232,6 +232,10 @@ err := va.Struct(SignUp{Email: "x", Password: "hunter2", Age: 16})
 指向文件键名（`[smtp.tls:bogus]:[oneof-…]`）。脱敏依据上报后的名字判断；
 字段缺少该 tag 时仍用 Go 字段名。
 
+除内置 tag 外，`required_unless_oneof=Field v1 v2` 表示：除非被引用字段的值
+是列出的任一值，否则当前字段必填；内置的 `required_unless` 只接受“字段 值”
+成对参数。
+
 ---
 
 ## 各包详解
