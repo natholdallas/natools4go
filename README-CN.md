@@ -53,6 +53,7 @@ go get -u github.com/natholdallas/natools4go
 | `dbg` | 通过共享 logger 输出调试信息 | `JSON`、`Struct`、`Err`、`File` |
 | `fext` | Fiber v3 绑定、错误、JWT、缓存、监听 | `BodyVarser[T]`、`Fail`、`JWTware`、`Listen` |
 | `flags` | 条件式 CLI 入口 | `Run`、`RunE` |
+| `flow` | 三元表达式、零值兜底、错误包装与 fail-fast | `If`、`IfFn`、`Coalesce`、`Wrap`、`Must` |
 | `jsons` | JSON 编解码与嵌套 map 遍历 | `Marshal`、`Unmarshal[T]`、`GetOK`、`Set` |
 | `maths` | 整数数学工具 | `DivCeil`、`Digits` |
 | `narder` | 全工具包共享的轻量分级日志 | `Info`、`Warn`、`Error`、`SetPrinter` |
@@ -394,6 +395,7 @@ natools4go/
 ├── dbg/          # 经 narder 输出调试信息
 ├── fext/         # Fiber v3：绑定、错误、JWT、缓存
 ├── flags/        # 条件式 CLI 入口
+├── flow/         # 三元、零值兜底、错误包装与 fail-fast
 ├── jsons/        # JSON 编解码与嵌套 map 工具
 ├── maths/        # 整数数学
 ├── narder/       # 共享分级 logger

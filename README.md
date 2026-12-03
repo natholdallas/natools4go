@@ -53,6 +53,7 @@ code, no mocks. Import only the packages you need.
 | `dbg` | Debug output through the shared logger | `JSON`, `Struct`, `Err`, `File` |
 | `fext` | Fiber v3 binding, errors, JWT, cache, listen | `BodyVarser[T]`, `Fail`, `JWTware`, `Listen` |
 | `flags` | Conditional CLI entry points | `Run`, `RunE` |
+| `flow` | Ternary, coalescing, error wrapping, fail-fast | `If`, `IfFn`, `Coalesce`, `Wrap`, `Must` |
 | `jsons` | JSON encoding and nested-map traversal | `Marshal`, `Unmarshal[T]`, `GetOK`, `Set` |
 | `maths` | Integer math helpers | `DivCeil`, `Digits` |
 | `narder` | Tiny leveled logger shared by the toolkit | `Info`, `Warn`, `Error`, `SetPrinter` |
@@ -417,6 +418,7 @@ natools4go/
 ├── dbg/          # debug printing through narder
 ├── fext/         # Fiber v3: binders, errors, JWT, cache
 ├── flags/        # conditional CLI entry points
+├── flow/         # ternary, coalescing, wrapping, fail-fast
 ├── jsons/        # JSON encoding + nested map helpers
 ├── maths/        # integer math
 ├── narder/       # shared leveled logger
