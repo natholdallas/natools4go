@@ -341,3 +341,62 @@ func TestErrorHandlerLogsFiberServerError(t *testing.T) {
 		t.Errorf("logs = %q, want the masked message recorded", logs)
 	}
 }
+
+func TestRecoverFailPassthrough(t *testing.T) {
+	app := newTestApp()
+	app.Use(Recover())
+	app.Get("/", func(fiber.Ctx) error {
+		panic(&Fail{Status: fiber.StatusConflict, Code: "CONFLICT", Message: "taken"})
+	})
+
+	resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/", nil))
+	if err != nil {
+		t.Fatalf("app.Test: %v", err)
+	}
+	if resp.StatusCode != fiber.StatusConflict {
+		t.Errorf("status = %d, want %d", resp.StatusCode, fiber.StatusConflict)
+	}
+	body := readBody(resp)
+	if !strings.Contains(body, `"code":"CONFLICT"`) || !strings.Contains(body, `"message":"taken"`) {
+		t.Errorf("body = %s, want the *Fail envelope unchanged", body)
+	}
+}
+
+func TestRecoverRawPanic(t *testing.T) {
+	narder.SetDebugMode(false)
+	app := newTestApp()
+	app.Use(Recover())
+	app.Get("/", func(fiber.Ctx) error {
+		panic("db exploded")
+	})
+
+	resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/", nil))
+	if err != nil {
+		t.Fatalf("app.Test: %v", err)
+	}
+	if resp.StatusCode != fiber.StatusInternalServerError {
+		t.Errorf("status = %d, want 500", resp.StatusCode)
+	}
+	if body := readBody(resp); strings.Contains(body, "db exploded") {
+		t.Errorf("panic value leaked into the body: %s", body)
+	}
+}
+
+func TestRecoverValueUnchanged(t *testing.T) {
+	app := newTestApp()
+	app.Use(Recover())
+	app.Get("/", func(c fiber.Ctx) error {
+		return c.JSON(fiber.Map{"ok": true})
+	})
+
+	resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/", nil))
+	if err != nil {
+		t.Fatalf("app.Test: %v", err)
+	}
+	if resp.StatusCode != fiber.StatusOK {
+		t.Errorf("status = %d, want 200", resp.StatusCode)
+	}
+	if body := readBody(resp); body != `{"ok":true}` {
+		t.Errorf("body = %s, want the handler response unchanged", body)
+	}
+}

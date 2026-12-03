@@ -51,7 +51,7 @@ go get -u github.com/natholdallas/natools4go
 | `concur` | Goroutine 工具、有界协程池、panic 恢复 | `Go`、`Run`、`NewPool`、`SetPanicHandler` |
 | `constraints` | 泛型类型约束 | `Signed`、`Unsigned`、`Integer`、`Float` |
 | `dbg` | 通过共享 logger 输出调试信息 | `JSON`、`Struct`、`Err`、`File` |
-| `fext` | Fiber v3 绑定、错误、JWT、缓存、监听 | `BodyVarser[T]`、`Fail`、`JWTware`、`Listen` |
+| `fext` | Fiber v3 绑定、错误、JWT、缓存、恢复、监听 | `BodyVarser[T]`、`Fail`、`JWTware`、`Recover`、`Listen` |
 | `flags` | 条件式 CLI 入口 | `Run`、`RunE` |
 | `flow` | 三元表达式、零值兜底、错误包装与 fail-fast | `If`、`IfFn`、`Coalesce`、`Wrap`、`Must`、`MustMap` |
 | `jsons` | JSON 编解码与嵌套 map 遍历 | `Marshal`、`Unmarshal[T]`、`GetOK`、`Set` |

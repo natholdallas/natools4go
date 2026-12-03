@@ -51,7 +51,7 @@ code, no mocks. Import only the packages you need.
 | `concur` | Goroutine helpers, bounded pool, panic recovery | `Go`, `Run`, `NewPool`, `SetPanicHandler` |
 | `constraints` | Generic type constraints | `Signed`, `Unsigned`, `Integer`, `Float` |
 | `dbg` | Debug output through the shared logger | `JSON`, `Struct`, `Err`, `File` |
-| `fext` | Fiber v3 binding, errors, JWT, cache, listen | `BodyVarser[T]`, `Fail`, `JWTware`, `Listen` |
+| `fext` | Fiber v3 binding, errors, JWT, cache, recover, listen | `BodyVarser[T]`, `Fail`, `JWTware`, `Recover`, `Listen` |
 | `flags` | Conditional CLI entry points | `Run`, `RunE` |
 | `flow` | Ternary, coalescing, error wrapping, fail-fast | `If`, `IfFn`, `Coalesce`, `Wrap`, `Must`, `MustMap` |
 | `jsons` | JSON encoding and nested-map traversal | `Marshal`, `Unmarshal[T]`, `GetOK`, `Set` |

@@ -21,7 +21,7 @@
 | `flow` | `If`/`IfFn`, `Coalesce`; error plumbing `Wrap`/`Wrapf`, `Must*`, `MustIf`, `MustMap`, `First`, `Catch` |
 | `narder` | Shared leveled logger (`Info/Warn/Error`), call-site resolution |
 | `vipers` | Typed Viper getters + default values, hot-reload handlers |
-| `fext` | Fiber v3 binding/validation, `Fail` error envelope, JWT, cache, listen |
+| `fext` | Fiber v3 binding/validation, `Fail` error envelope, JWT, cache, `Recover`, listen |
 | `orms` | GORM wrapper: dialects, DSNs, migrations, generic models, `Query[T]`, pagination |
 | `pwd` | Argon2id `Hash`/`MustHash`/`TryHash`/`Verify`/`IsHashed` (not listed in README) |
 
