@@ -42,6 +42,45 @@ func TestMustValue(t *testing.T) {
 	}
 }
 
+func TestMustIf(t *testing.T) {
+	MustIf(false, errBoom)
+	MustIf(true, nil)
+
+	got := recovered(func() { MustIf(true, errBoom) })
+	err, ok := got.(error)
+	if !ok {
+		t.Fatalf("MustIf panic value = %v, want an error", got)
+	}
+	if !errors.Is(err, errBoom) {
+		t.Errorf("MustIf panic error = %v, want %v", err, errBoom)
+	}
+}
+
+func TestMustMap(t *testing.T) {
+	if got := MustMap(42, nil, nil); got != 42 {
+		t.Errorf("MustMap(42, nil) = %d, want 42", got)
+	}
+
+	mapped := errors.New("mapped")
+	got := recovered(func() { MustMap(0, errBoom, func(error) error { return mapped }) })
+	err, ok := got.(error)
+	if !ok {
+		t.Fatalf("MustMap panic value = %v, want an error", got)
+	}
+	if !errors.Is(err, mapped) {
+		t.Errorf("MustMap panic error = %v, want %v", err, mapped)
+	}
+
+	got = recovered(func() { MustMap(0, errBoom, nil) })
+	err, ok = got.(error)
+	if !ok {
+		t.Fatalf("MustMap nil f panic value = %v, want an error", got)
+	}
+	if !errors.Is(err, errBoom) {
+		t.Errorf("MustMap nil f panic error = %v, want %v", err, errBoom)
+	}
+}
+
 func TestMustWrap(t *testing.T) {
 	MustWrap(nil, "ctx")
 

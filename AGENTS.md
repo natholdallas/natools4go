@@ -18,7 +18,7 @@
 | `ask` | Stdin prompts (`Read[T]`, `Line`, `ReadPassword`, `Confirm`) |
 | `dbg` | Debug printing through `narder` (`JSON`, `Struct`, `Err`, `File`) |
 | `flags` | `Run(cond, fn)` / `RunE(cond, fn)` conditional launchers; exit the process |
-| `flow` | `If`/`IfFn`, `Coalesce`; error plumbing `Wrap`/`Wrapf`, `Must*`, `First`, `Catch` |
+| `flow` | `If`/`IfFn`, `Coalesce`; error plumbing `Wrap`/`Wrapf`, `Must*`, `MustIf`, `MustMap`, `First`, `Catch` |
 | `narder` | Shared leveled logger (`Info/Warn/Error`), call-site resolution |
 | `vipers` | Typed Viper getters + default values, hot-reload handlers |
 | `fext` | Fiber v3 binding/validation, `Fail` error envelope, JWT, cache, listen |

@@ -33,6 +33,28 @@ func MustValue[T any](v T, err error) T {
 	return v
 }
 
+// MustIf panics with err when cond is true and err is non-nil. It collapses the
+// "reject when a condition holds" case, which If+Must spells awkwardly because
+// it needs a nil error for the branch that must not fail.
+func MustIf(cond bool, err error) {
+	if cond && err != nil {
+		panic(err)
+	}
+}
+
+// MustMap returns v when err is nil and panics with f(err) otherwise. A nil f
+// panics with err unchanged, so one mapping helper per error class turns a
+// value+error call site into a straight-line expression.
+func MustMap[T any](v T, err error, f func(error) error) T {
+	if err != nil {
+		if f == nil {
+			panic(err)
+		}
+		panic(f(err))
+	}
+	return v
+}
+
 // MustWrap panics with Wrap(err, msg) when err is non-nil, so the recovered
 // value stays wrapped and satisfies errors.Is.
 func MustWrap(err error, msg string) {
